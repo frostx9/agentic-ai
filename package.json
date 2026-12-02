@@ -1,0 +1,16 @@
+{
+  "name": "release-readiness-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "test:offline": "node --test test/evaluate.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "zod": "4.1.13" },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}
