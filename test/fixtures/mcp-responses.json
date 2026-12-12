@@ -1,0 +1,39 @@
+{
+  "scope": {
+    "releaseId": "demo-release",
+    "github": { "owner": "demo-org", "repo": "readiness-demo", "pullNumber": 42 },
+    "linear": { "teamId": "demo-team", "issueId": "DEMO-17" }
+  },
+  "pull": {
+    "number": 42,
+    "base": { "repo": { "full_name": "demo-org/readiness-demo" } },
+    "head": { "sha": "1111111111111111111111111111111111111111" }
+  },
+  "checks": {
+    "total_count": 2,
+    "check_runs": [
+      {
+        "id": 1,
+        "name": "build",
+        "app": { "slug": "github-actions" },
+        "head_sha": "1111111111111111111111111111111111111111",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 2,
+        "name": "test",
+        "app": { "slug": "github-actions" },
+        "head_sha": "1111111111111111111111111111111111111111",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "issue": {
+    "identifier": "DEMO-17",
+    "teamId": "demo-team",
+    "status": "Done",
+    "assignee": "Demo Owner"
+  }
+}
