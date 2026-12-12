@@ -1,11 +1,14 @@
 import { hasManagedAccount, openAppServer, startEvidenceThread } from './app-server.ts';
 import { loadRuntimeConfig, prepareProfile, TerminalError } from './config.ts';
+import type { RuntimeConfig } from './config.ts';
 import { createConnectorTransport } from './connectors.ts';
 import { createReleaseEvaluator } from './evaluate.ts';
 import { renderReport } from './report.ts';
 
-export async function evaluateTerminal({ filesystemOnly = false, checkAccount = false } = {}) {
-  const config = await loadRuntimeConfig();
+export async function evaluateTerminal({ filesystemOnly = false, checkAccount = false, runtimeConfig }: {
+  filesystemOnly?: boolean; checkAccount?: boolean; runtimeConfig?: RuntimeConfig;
+} = {}) {
+  const config = runtimeConfig ?? await loadRuntimeConfig();
   const enabled = new Set<'filesystem' | 'github' | 'linear'>(['filesystem']);
   if (!filesystemOnly) {
     enabled.add('linear');

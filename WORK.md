@@ -1,7 +1,7 @@
 # Release Readiness Assistant
 
 Status: building
-Branch: `release-readiness/slice-2` (based on Slice 1)
+Branch: `release-readiness/slice-3` (based on Slice 2)
 Execution: sliced
 
 ## Why
@@ -78,7 +78,7 @@ The opt-in smoke verifies managed ChatGPT sign-in via `account/read`, direct rea
 
 ## Slice 3 — Loopback chat UI
 
-- [ ] 3. Serve one local React/TypeScript chat UI and its same-origin Node API. Reuse the terminal's evaluator and report, and use deterministic view selection. Files: `WORK.md`, `package.json`, `package-lock.json`, `tsconfig.json`, `README.md`, `index.html`, `vite.config.ts`, `src/server.ts`, `src/web/main.tsx`, `src/web/styles.css`, `test/chat.test.ts`. Verify: `npm run verify:ui`.
+- [x] 3. Serve one local React/TypeScript chat UI and its same-origin Node API. Reuse the terminal's evaluator and report, and use deterministic view selection. Files: `WORK.md`, `.gitignore`, `package.json`, `package-lock.json`, `tsconfig.json`, `README.md`, `index.html`, `vite.config.ts`, `src/chat.ts`, `src/report.ts`, `src/server.ts`, `src/terminal.ts`, `src/web/main.tsx`, `src/web/styles.css`, `test/chat.test.ts`. Verify: `npm run verify:ui`.
 
 `verify:ui` runs the offline suite, type check, API/UI acceptance tests, and production build. Assert browser and terminal verdict and citation parity for identical fixtures, a standard summary for unsupported requests, stale reply rejection, wrong-origin and invalid-session rejection, and source text isolation. Check that the UI shows the candidate SHA, observation time, reasons, and exact citations when available.
 
@@ -88,3 +88,4 @@ The opt-in smoke verifies managed ChatGPT sign-in via `account/read`, direct rea
 - 2026-12-02 Slice 2 passed 46 offline tests and TypeScript checking. The direct filesystem proof passed on Windows with Codex 0.173.0 and filesystem MCP 2.4.1 on Node.js 24, including rejection of a synthetic path outside the fixture root. The full smoke stopped at the required scoped GitHub credential. The Codex schema has no verified tool-free turn binding, and the official GitHub MCP check response omits the required SHA and producer fields.
 - 2026-12-12 The approved local GitHub MCP adapter verified both checks on candidate `c574135` through public REST. The live smoke verified all three sources, managed sign-in, and the Blocked verdict, then stopped at the tool-free model turn requirement. The offline suite passed 52 tests and TypeScript checking.
 - 2026-12-12 Approved deferral of model-based view selection. Slice 2 passed 52 offline tests, TypeScript checking, and the live three-connector smoke. The smoke exited zero after reporting Blocked on candidate `c574135` with both checks passing and `ASY-35` open.
+- 2026-12-12 Slice 3 passed the 52 offline tests, TypeScript checking, production build, and four API/browser tests. The live terminal smoke and Windows Edge loopback chat both showed Blocked with passing candidate CI and `ASY-35` open.

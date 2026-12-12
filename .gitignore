@@ -1,3 +1,4 @@
 node_modules/
+/dist/
 /.release-readiness/
 /config/demo.local.json
