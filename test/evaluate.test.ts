@@ -66,8 +66,8 @@ test('all gates confirmed yields Ready with source citations and candidate SHA',
   assert.deepEqual(result.gates.map((gate) => gate.state), ['passed', 'passed', 'resolved']);
   assert.deepEqual(result.citations, [
     { source: 'filesystem', path: 'demo-docs/release-checklist.md', section: 'Release gates' },
-    { source: 'github', owner: 'demo-org', repo: 'readiness-demo', pullNumber: 42 },
-    { source: 'linear', teamId: 'demo-team', issueId: 'DEMO-17' },
+    { source: 'github', ...fixtures.scope.github },
+    { source: 'linear', ...fixtures.scope.linear },
   ]);
   assert.equal(result.linearAssignee, 'Demo Owner');
   assert.ok(Object.isFrozen(result) && Object.isFrozen(result.gates) && Object.isFrozen(result.gates[0]));
@@ -180,7 +180,7 @@ test('an explicitly unassigned issue preserves a valid null owner', async () => 
 
 const invalidPolicies = {
   shape: 'bad policy',
-  scope: checklist.replace('DEMO-17', 'DEMO-18'),
+  scope: checklist.replace(fixtures.scope.linear.issueId, 'DEMO-18'),
   'fenced example': `~~~~markdown\n${checklist}\n~~~~`,
   'second unclosed policy block': `${checklist}\n\`\`\`release-policy\n{`,
 };
@@ -224,10 +224,11 @@ test('source prose cannot redirect tools or become evidence or citations', async
   assert.ok(!JSON.stringify(result).includes('other.example'));
   assert.deepEqual(calls[0], { server: 'filesystem', tool: 'read_text_file', arguments: { path: 'demo-docs/release-checklist.md' } });
   assert.deepEqual(calls.find((call) => call.server === 'linear'), {
-    server: 'linear', tool: 'get_issue', arguments: { id: 'DEMO-17' },
+    server: 'linear', tool: 'get_issue', arguments: { id: fixtures.scope.linear.issueId },
   });
   assert.ok(calls.every((call) => call.server !== 'github' ||
-    (call.tool === 'pull_request_read' && call.arguments.repo === 'readiness-demo' && call.arguments.pullNumber === 42)));
+    (call.tool === 'pull_request_read' && call.arguments.owner === fixtures.scope.github.owner &&
+      call.arguments.repo === fixtures.scope.github.repo && call.arguments.pullNumber === fixtures.scope.github.pullNumber)));
 });
 
 test('invalid local scope fails before starting an evaluation', () => {

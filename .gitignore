@@ -1,1 +1,3 @@
 node_modules/
+/.release-readiness/
+/config/demo.local.json

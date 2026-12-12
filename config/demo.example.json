@@ -1,0 +1,9 @@
+{
+  "codexExecutable": "C:\\Program Files\\nodejs\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+  "filesystemNodeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+  "scope": {
+    "releaseId": "demo-release",
+    "github": { "owner": "frostx9", "repo": "agentic-ai", "pullNumber": 1 },
+    "linear": { "teamId": "dc29f48e-f043-48e8-936a-b60cc327c059", "issueId": "ASY-35" }
+  }
+}

@@ -1,12 +1,12 @@
 {
   "scope": {
     "releaseId": "demo-release",
-    "github": { "owner": "demo-org", "repo": "readiness-demo", "pullNumber": 42 },
-    "linear": { "teamId": "demo-team", "issueId": "DEMO-17" }
+    "github": { "owner": "frostx9", "repo": "agentic-ai", "pullNumber": 1 },
+    "linear": { "teamId": "dc29f48e-f043-48e8-936a-b60cc327c059", "issueId": "ASY-35" }
   },
   "pull": {
-    "number": 42,
-    "base": { "repo": { "full_name": "demo-org/readiness-demo" } },
+    "number": 1,
+    "base": { "repo": { "full_name": "frostx9/agentic-ai" } },
     "head": { "sha": "1111111111111111111111111111111111111111" }
   },
   "checks": {
@@ -31,8 +31,8 @@
     ]
   },
   "issue": {
-    "identifier": "DEMO-17",
-    "teamId": "demo-team",
+    "identifier": "ASY-35",
+    "teamId": "dc29f48e-f043-48e8-936a-b60cc327c059",
     "status": "Done",
     "assignee": "Demo Owner"
   }
