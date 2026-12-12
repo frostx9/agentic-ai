@@ -8,13 +8,13 @@ and resolution of the linked release blocker.
 ```release-policy
 {
   "releaseId": "demo-release",
-  "github": { "owner": "demo-org", "repo": "readiness-demo", "pullNumber": 42 },
+  "github": { "owner": "frostx9", "repo": "agentic-ai", "pullNumber": 1 },
   "requiredChecks": [
     { "name": "build", "producer": "github-actions" },
     { "name": "test", "producer": "github-actions" }
   ],
   "failureConclusions": ["failure", "timed_out", "cancelled"],
-  "linear": { "teamId": "demo-team", "issueId": "DEMO-17" },
+  "linear": { "teamId": "dc29f48e-f043-48e8-936a-b60cc327c059", "issueId": "ASY-35" },
   "openStates": ["Todo", "In Progress"],
   "resolvedStates": ["Done"]
 }

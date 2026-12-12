@@ -8,15 +8,17 @@ const maxPolicyBytes = 32_768;
 const maxReplyTextBytes = 1_048_576;
 
 const identifier = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/);
+export const issueIdentifier = z.string().regex(/^[A-Z][A-Z0-9]{0,19}-[1-9][0-9]{0,8}$/);
 const safeLabel = z.string().min(1).max(120).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u)
   .refine((value) => value.trim().length > 0);
 const positiveInteger = z.number().int().positive();
-const sha = z.string().regex(/^[a-f0-9]{40}$/i).transform((value) => value.toLowerCase());
+export const commitSha = z.string().regex(/^[a-f0-9]{40}$/i).transform((value) => value.toLowerCase());
+export const githubScopeSchema = z.strictObject({ owner: identifier, repo: identifier, pullNumber: positiveInteger });
 
 const scopeSchema = z.strictObject({
   releaseId: identifier,
-  github: z.strictObject({ owner: identifier, repo: identifier, pullNumber: positiveInteger }),
-  linear: z.strictObject({ teamId: identifier, issueId: z.string().regex(/^[A-Z][A-Z0-9]{0,19}-[1-9][0-9]{0,8}$/) }),
+  github: githubScopeSchema,
+  linear: z.strictObject({ teamId: identifier, issueId: issueIdentifier }),
 });
 
 const checkIdentitySchema = z.strictObject({ name: safeLabel, producer: identifier });
@@ -39,14 +41,14 @@ const toolReplySchema = z.object({
 export const pullSchema = z.object({
   number: positiveInteger,
   base: z.object({ repo: z.object({ full_name: z.string().max(161) }) }),
-  head: z.object({ sha }),
+  head: z.object({ sha: commitSha }),
 });
 
 export const checkRunSchema = z.object({
   name: safeLabel,
   app: z.object({ slug: identifier }),
   id: positiveInteger,
-  head_sha: sha,
+  head_sha: commitSha,
   status: z.string().max(40),
   conclusion: z.string().max(40).nullable(),
 });
@@ -63,7 +65,7 @@ export const checkPageSchema = z.object({
   check_runs: z.array(z.unknown()).max(checkPageSize),
 });
 
-export const issueSchema = z.object({ identifier: z.string().max(30), teamId: identifier, status: safeLabel });
+export const issueSchema = z.object({ identifier: issueIdentifier, teamId: identifier, status: safeLabel });
 export const issueOwnerSchema = z.object({ assignee: safeLabel.nullable() });
 
 export type Scope = z.infer<typeof scopeSchema>;

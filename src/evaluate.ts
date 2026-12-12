@@ -5,7 +5,7 @@ import {
 import type { LookupFailure, LookupResult, Policy, Scope } from './evidence.ts';
 
 type GithubArguments = Scope['github'] & (
-  { method: 'get' } | { method: 'get_check_runs'; page: 1; perPage: typeof checkPageSize }
+  { method: 'get' } | { method: 'get_check_runs'; headSha: string; page: 1; perPage: typeof checkPageSize }
 );
 
 export type ToolCall =
@@ -157,7 +157,7 @@ async function observeGithub(policy: Policy, lookup: Lookup): Promise<Observatio
   if (!head.ok) return githubGap(policy, head.reason);
 
   const citation = { source: 'github', ...github } as const;
-  const checks = await readGithub({ ...github, method: 'get_check_runs', page: 1, perPage: checkPageSize }, lookup);
+  const checks = await readGithub({ ...github, method: 'get_check_runs', headSha: head.sha, page: 1, perPage: checkPageSize }, lookup);
   if (!checks.ok) return githubGap(policy, checks.reason, citation, head.sha);
 
   const final = await readGithub({ ...github, method: 'get' }, lookup);

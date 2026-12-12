@@ -1,7 +1,7 @@
 # Release Readiness Assistant
 
 Status: building
-Branch: `master` (current workspace)
+Branch: `release-readiness/slice-2` (based on Slice 1)
 Execution: sliced
 
 ## Why
@@ -14,9 +14,9 @@ A learner needs one traceable answer that distinguishes a release blocker from e
 ### Scope and outcome
 
 - Build a single-user local React/TypeScript chat UI and Node backend in the Windows Orca workspace. The terminal proof comes before the UI.
-- Use one local Codex App Server with Codex-managed ChatGPT sign-in on the user's eligible plan. Use a separate, bounded, tool-free model turn to select a supported chat view.
+- Use one local Codex App Server with Codex-managed ChatGPT sign-in. Defer model-based view selection until a supported tool-free turn is available.
 - Use three read-only MCP integrations for one configured release. Filesystem supplies `demo-docs/release-checklist.md`, GitHub supplies a single demo PR and its checks, and Linear supplies one required issue from a test team, including status and owner.
-- Use sample fixtures throughout, including the live smoke test. The example uses checklist section `Release gates`, PR `#42`, and issue `DEMO-17`.
+- Use sample fixtures throughout, including the live smoke test. The example uses checklist section `Release gates`, `frostx9/agentic-ai` PR `#1`, and issue `ASY-35`.
 - Dashboard, hosted access, source writes, RAG, long-term memory, scheduled automation, and multiple agents are later scope.
 
 ### Evidence flow and ownership
@@ -25,7 +25,7 @@ A learner needs one traceable answer that distinguishes a release blocker from e
 2. Use fixed App Server RPC operations over child-process stdio. Read the checklist first. Strictly parse the structured policy under its named section. It declares the release ID, repo and PR, required check identities and producers, and exact required Linear team and issue. Match it against the configured scope. Missing, malformed, or mismatched policy yields Unknown before remote lookups.
 3. Fetch GitHub PR/check evidence and Linear issue evidence independently after validating policy. Node consumes direct MCP replies, validates typed fields and source identity, and discards source prose. The checklist establishes the PR-to-issue link. Validate the returned Linear issue and team against that mapping.
 4. Node computes one immutable evaluation record from that run's observations. Include observation time, policy digest or version, candidate SHA when available, gate outcomes, reason codes, verdict, and validated citations. The terminal and browser use this same record. Runs use fresh evidence, allow one evaluation at a time, and discard late replies by request ID. GitHub and Linear observations are independent snapshots.
-5. The browser offers a direct Check readiness action and chat views for summary, blockers, and checks. Give Codex only the bounded question and allowed intents. Validate its selection. Node renders every factual statement and citation from the record. On a turn timeout or invalid intent, show the standard readiness summary. Keep the UI history in memory and verify ephemeral Codex turns.
+5. The browser offers a direct Check readiness action and chat views for summary, blockers, and checks. Use deterministic view selection and fall back to the standard summary for unsupported requests. Node renders every factual statement and citation from the record. Keep the UI history in memory.
 
 ### Gate and verdict rules
 
@@ -51,8 +51,7 @@ A learner needs one traceable answer that distinguishes a release blocker from e
 | Browser to Node | Serve UI and API from the same `127.0.0.1` origin. Require expected API `Host` and `Origin`, a per-launch session capability, and bounded JSON. Accept the question or supported action only. | Local browser session holding the capability |
 | Config and filesystem to Node | Validate config and the policy schema. Use a fixed canonical checklist path and a fixture-only read-only filesystem root. Check effective confinement on Windows, including junction handling. | Local backend, with validated facts and citations available to the browser |
 | GitHub and Linear to Node | Use fixed connector identities, destinations, allowlisted read operations, and exact argument bindings. Validate response size, types, scope, and linkage. Treat source text as untrusted. | Local backend, with validated facts and citations available to the browser |
-| Model response to Node | Accept a supported view identifier only. Use a standard summary when classification fails. Keep the model turn tool-free. | Local backend, with the rendered view available to the browser |
-| Credentials to runtime | Codex owns ChatGPT sign-in and refresh. Use a read-only demo-repo GitHub credential and a read-only Linear connection scoped to the test team. Keep secrets in the local credential store or connector runtime. | Codex and the connector processes that require them |
+| Credentials to runtime | Codex owns ChatGPT sign-in and refresh. Use public read-only GitHub lookups and a read-only Linear connection scoped to the test team. Keep secrets in the local credential store or connector runtime. | Codex and the connector processes that require them |
 
 - Launch App Server with fixed executable arguments and no shell interpolation. Browser or source text cannot supply commands, paths, destinations, or tool arguments. Render labels as text and link only to validated citation destinations.
 - Apply a timeout to every lookup and a deadline to the evaluation. Discard late replies. Return stable public reasons for timeout, unavailability, or unverifiable evidence. Keep raw errors, source prose, and secrets out of browser replies and model inputs.
@@ -60,10 +59,10 @@ A learner needs one traceable answer that distinguishes a release blocker from e
 
 ### Version checks for the terminal proof
 
-- Pin the installed App Server and connector versions. Check App Server's generated schema for initialization, direct MCP calls, RPC replies, tool-free ephemeral turns, timeout or cancellation, and managed auth. Verify entitlement by completing a model turn. [Getting started](https://learn.chatgpt.com/docs/app-server#getting-started) · [Auth endpoints](https://learn.chatgpt.com/docs/app-server#auth-endpoints)
+- Pin the installed App Server and connector versions. Check App Server's generated schema for initialization, direct MCP calls, RPC replies, timeouts or cancellation, and managed auth. Verify managed sign-in through `account/read`. [Getting started](https://learn.chatgpt.com/docs/app-server#getting-started) · [Auth endpoints](https://learn.chatgpt.com/docs/app-server#auth-endpoints)
 - Verify effective Codex per-server tool allowlists, startup behavior, and tool timeouts. Verify the filesystem package's Windows read-only and confinement behavior. [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Filesystem MCP](https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md)
-- Verify GitHub read-only mode, minimum credential permissions, and candidate-head check fields and pagination. Verify Linear Streamable HTTP, read-only OAuth, test-team scope, and lookup fields for team, issue, workflow state, and assignee. Unsupported or unverifiable fields leave their gate unverified. [GitHub MCP](https://github.com/github/github-mcp-server) · [Linear MCP](https://linear.app/docs/mcp)
-- Resolve version issues within the approved architecture. Surface any required change to the direct-RPC, read-only, or tool-free guarantees for design review before the UI slice.
+- Use the approved local GitHub MCP adapter for public REST reads scoped to the configured PR and its observed candidate head. Verify check SHA, producer, and pagination. Verify Linear Streamable HTTP, read-only OAuth, test-team scope, and lookup fields for team, issue, workflow state, and assignee. Unsupported or unverifiable fields leave their gate unverified. [GitHub Checks REST API](https://docs.github.com/en/rest/checks/runs#list-check-runs-for-a-git-reference) · [Linear MCP](https://linear.app/docs/mcp)
+- Resolve version issues within the approved architecture. A future model integration needs a verified tool-free contract before sending a question to the model.
 
 ## Slice 1 — Evidence contract and offline suite
 
@@ -73,16 +72,19 @@ The offline suite runs the production validation and verdict path without creden
 
 ## Slice 2 — Windows terminal proof and live smoke
 
-- [ ] 2. Wire the App Server stdio client, validated release configuration, connector adapters, and terminal entry point. Add the opt-in live smoke command and document the verified Windows setup and version checks using sample resources. Files: `WORK.md`, `package.json`, `.gitignore`, `README.md`, `config/demo.example.json`, `src/config.ts`, `src/app-server.ts`, `src/connectors.ts`, `src/chat-intent.ts`, `src/report.ts`, `src/terminal.ts`, `test/smoke.ts`. Verify: `npm run verify:terminal`.
+- [x] 2. Wire the App Server stdio client, validated release configuration, connector adapters, and terminal entry point. Add the opt-in live smoke command and document the verified Windows setup and version checks using sample resources. Files: `WORK.md`, `package.json`, `package-lock.json`, `.gitignore`, `README.md`, `config/demo.example.json`, `demo-docs/release-checklist.md`, `src/config.ts`, `src/app-server.ts`, `src/connectors.ts`, `src/evaluate.ts`, `src/evidence.ts`, `src/github-mcp.ts`, `src/report.ts`, `src/terminal.ts`, `test/evaluate.test.ts`, `test/fixtures/mcp-responses.json`, `test/github-mcp.test.ts`, `test/smoke.ts`, `test/terminal.test.ts`. Verify: `npm run verify:terminal` for the offline suite and type check, then `npm run smoke:live` for full acceptance.
 
-`verify:terminal` runs the offline suite and type check, then the opt-in live smoke. In Orca on Windows, the smoke verifies managed auth via a bounded model turn, direct reads through all three configured MCP servers, exact source bindings, and all three citations. The live sample has passing candidate-head CI and the open required issue. It must print Blocked. Keep connector credentials local and run only against sample data. The usual offline command remains independent of the live smoke.
+The opt-in smoke verifies managed ChatGPT sign-in via `account/read`, direct reads through all three MCP servers, exact source bindings, and all three citations on Windows. It passes when every required check has passed on the verified candidate head, the exact linked Linear issue is open with a verified owner field, and the verdict is Blocked. The test uses sample data and local credentials. The offline command remains independent of the live smoke.
 
 ## Slice 3 — Loopback chat UI
 
-- [ ] 3. Serve one local React/TypeScript chat UI and its same-origin Node API. Reuse the terminal's evaluator, report, and chat intent selection. Files: `WORK.md`, `package.json`, `package-lock.json`, `tsconfig.json`, `README.md`, `index.html`, `vite.config.ts`, `src/server.ts`, `src/web/main.tsx`, `src/web/styles.css`, `test/chat.test.ts`. Verify: `npm run verify:ui`.
+- [ ] 3. Serve one local React/TypeScript chat UI and its same-origin Node API. Reuse the terminal's evaluator and report, and use deterministic view selection. Files: `WORK.md`, `package.json`, `package-lock.json`, `tsconfig.json`, `README.md`, `index.html`, `vite.config.ts`, `src/server.ts`, `src/web/main.tsx`, `src/web/styles.css`, `test/chat.test.ts`. Verify: `npm run verify:ui`.
 
-`verify:ui` runs the offline suite, type check, API/UI acceptance tests, and production build. Assert browser and terminal verdict and citation parity for identical fixtures, verified summary on chat timeout, stale reply rejection, wrong-origin and invalid-session rejection, and source text isolation. Check that the UI shows the candidate SHA, observation time, reasons, and exact citations when available.
+`verify:ui` runs the offline suite, type check, API/UI acceptance tests, and production build. Assert browser and terminal verdict and citation parity for identical fixtures, a standard summary for unsupported requests, stale reply rejection, wrong-origin and invalid-session rejection, and source text isolation. Check that the UI shows the candidate SHA, observation time, reasons, and exact citations when available.
 
 ## Log
 
 - 2026-12-02 Slice 1 passed 37 offline tests and TypeScript checking. The fixture evaluator requests one bounded check page and treats incomplete pages as unverified. Slice 2 still needs to verify live reply shapes and tool capabilities.
+- 2026-12-02 Slice 2 passed 46 offline tests and TypeScript checking. The direct filesystem proof passed on Windows with Codex 0.173.0 and filesystem MCP 2.4.1 on Node.js 24, including rejection of a synthetic path outside the fixture root. The full smoke stopped at the required scoped GitHub credential. The Codex schema has no verified tool-free turn binding, and the official GitHub MCP check response omits the required SHA and producer fields.
+- 2026-12-12 The approved local GitHub MCP adapter verified both checks on candidate `c574135` through public REST. The live smoke verified all three sources, managed sign-in, and the Blocked verdict, then stopped at the tool-free model turn requirement. The offline suite passed 52 tests and TypeScript checking.
+- 2026-12-12 Approved deferral of model-based view selection. Slice 2 passed 52 offline tests, TypeScript checking, and the live three-connector smoke. The smoke exited zero after reporting Blocked on candidate `c574135` with both checks passing and `ASY-35` open.
