@@ -57,3 +57,16 @@ npm run smoke:live
 ```
 
 The live smoke passes when the dedicated profile reports managed ChatGPT sign-in, all three connector reads supply verified citations, CI passes on the candidate head, and the linked open Linear issue yields **Blocked**. Node renders the summary. Model-based view selection is deferred until App Server exposes a verified tool-free turn. [App Server protocol](https://learn.chatgpt.com/docs/app-server)
+
+## Local chat
+
+With the Windows profile prepared and the sample connectors configured, build and start the chat from the project root.
+
+```powershell
+npm run build
+npm start
+```
+
+Open `http://127.0.0.1:4173` and select **Check readiness**, or ask about blockers or CI. Node serves the page and API from the same loopback origin. The page receives a per-launch session capability, and both the browser transcript and in-flight evaluation state live in memory. The browser and terminal use the same evaluator and citations.
+
+Run `npm run verify:ui` for the offline suite, TypeScript check, production build, and HTTP and browser acceptance tests. Browser verification uses the installed Microsoft Edge on Windows. On other platforms, install Playwright Chromium once with `npx playwright install chromium` before running verification. Tests use fixture evidence.

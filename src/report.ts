@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { Evaluation } from './evaluate.ts';
 
 const reasonText: Record<Evaluation['gaps'][number]['reason'], string> = {
@@ -10,25 +11,60 @@ const reasonText: Record<Evaluation['gaps'][number]['reason'], string> = {
   invalid_owner: 'Linear owner could not be verified',
 };
 
+const source = z.enum(['filesystem', 'github', 'linear']);
+export const reportSchema = z.strictObject({
+  releaseId: z.string(),
+  observedAt: z.iso.datetime(),
+  verdict: z.enum(['Ready', 'Blocked', 'Unknown']),
+  candidateSha: z.string().regex(/^[a-f0-9]{40}$/).optional(),
+  gates: z.array(z.strictObject({
+    source: z.enum(['github', 'linear']), label: z.string(), owner: z.string().optional(),
+    state: z.enum(['passed', 'failed', 'pending', 'unverified', 'open', 'resolved']),
+  })),
+  gaps: z.array(z.strictObject({ source, gate: z.string().optional(), message: z.string() })),
+  citations: z.array(z.strictObject({
+    source, label: z.string(),
+    href: z.string().regex(/^https:\/\/github\.com\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\/pull\/[1-9]\d*$/).optional(),
+  })),
+});
+
+export function describeReport(result: Evaluation): z.infer<typeof reportSchema> {
+  return {
+    releaseId: result.releaseId,
+    observedAt: result.observedAt,
+    verdict: result.verdict,
+    ...(result.candidateSha && { candidateSha: result.candidateSha }),
+    gates: result.gates.map((gate) => ({
+      source: gate.source,
+      label: gate.source === 'github' ? `${gate.producer}/${gate.name}` : gate.issueId,
+      state: gate.state,
+      ...(gate.source === 'linear' && result.linearAssignee !== undefined && { owner: result.linearAssignee ?? 'Unassigned' }),
+    })),
+    gaps: result.gaps.map(({ source: origin, reason, gate }) => ({
+      source: origin, ...(gate && { gate }), message: reasonText[reason],
+    })),
+    citations: result.citations.map((citation) => {
+      if (citation.source === 'filesystem') return { source: citation.source, label: `${citation.path} § ${citation.section}` };
+      if (citation.source === 'github') {
+        return {
+          source: citation.source, label: `${citation.owner}/${citation.repo} PR #${citation.pullNumber}`,
+          href: `https://github.com/${citation.owner}/${citation.repo}/pull/${citation.pullNumber}`,
+        };
+      }
+      return { source: citation.source, label: citation.issueId };
+    }),
+  };
+}
+
 export function renderReport(result: Evaluation): string {
-  const lines = [`${result.verdict} · ${result.releaseId}`, `Observed ${result.observedAt}`];
-  if (result.candidateSha) lines.push(`Candidate SHA ${result.candidateSha}`);
+  const report = describeReport(result);
+  const lines = [`${report.verdict} · ${report.releaseId}`, `Observed ${report.observedAt}`];
+  if (report.candidateSha) lines.push(`Candidate SHA ${report.candidateSha}`);
 
-  for (const gate of result.gates) {
-    const subject = gate.source === 'github' ? `${gate.producer}/${gate.name}` : gate.issueId;
-    const owner = gate.source === 'linear' && result.linearAssignee !== undefined
-      ? ` (${result.linearAssignee ?? 'Unassigned'})` : '';
-    lines.push(`- ${subject} — ${gate.state}${owner}`);
-  }
-  for (const gap of result.gaps) {
-    lines.push(`- ${gap.source}${gap.gate ? ` ${gap.gate}` : ''} — ${reasonText[gap.reason]}`);
-  }
+  for (const gate of report.gates) lines.push(`- ${gate.label} — ${gate.state}${gate.owner ? ` (${gate.owner})` : ''}`);
+  for (const gap of report.gaps) lines.push(`- ${gap.source}${gap.gate ? ` ${gap.gate}` : ''} — ${gap.message}`);
 
-  const citations = result.citations.map((citation) => {
-    if (citation.source === 'filesystem') return `${citation.path} § ${citation.section}`;
-    if (citation.source === 'github') return `${citation.owner}/${citation.repo} PR #${citation.pullNumber}`;
-    return citation.issueId;
-  });
+  const citations = report.citations.map(({ label }) => label);
   if (citations.length) lines.push(`Sources · ${citations.join(' · ')}`);
   return lines.join('\n');
 }
